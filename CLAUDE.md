@@ -16,7 +16,7 @@ Module content (e.g. an `Installfest/` folder) is dropped into this directory wh
 Both skills can be invoked manually or triggered automatically by a matching request.
 
 ### review-lecture
-Compares a lecture to its video. Checks the lecture against the standard template (Introduction, Lesson with `###`/`####` topics, optional External Resources, Conclusion, final `## [Assignments](./assignments.md)`), watches the video, and reports content in the lecture but not the video and vice versa, plus suggested additions (screenshots encouraged). The lecture is always the source of truth. Review only: it does not edit the lecture unless asked.
+Compares a lecture to its video. Checks the lecture against the standard template (Introduction, Lesson with `###`/`####` topics, optional External Resources, Conclusion, final `## [Assignments](./assignments.md)`). Downloads the video locally with `watch:watch --engine local`, generates a transcript with `gen_transcript.py`, and extracts screenshots with `ffmpeg`. Writes `lecture-reviewer-findings/findings.md` (content in the lecture but not the video and vice versa, suggested additions, and a proposed restructure), `transcript.txt`, and `screenshots/` at the project root, then asks the user to review them. The lecture is always the source of truth. Review only: it edits the lecture (and copies screenshots into the lesson's `resources/`) only after the user approves the proposed restructure. A new run asks before overwriting an existing `lecture-reviewer-findings/`.
 
 ### structure-assignments
 Rewrites each lesson's `assignments.md` into one section per lecture (`## <number> <Lecture Title>`), each with `### Practical Application (1 hour)` (priority-ordered, must be done before the next lesson, needs a unit test suite, TA-graded) and `### Additional Retention Exercises` (optional). Every assignment is an anchor tag with `target="_blank" rel="noopener noreferrer"` plus a one-sentence description. It also makes `## [Assignments](./assignments.md)` the last section of each lecture. Requires user approval at every step, one lecture at a time.
@@ -27,7 +27,8 @@ Rewrites each lesson's `assignments.md` into one section per lecture (`## <numbe
 |---|---|---|
 | `watch:watch` skill (`claude-video` plugin, marketplace `bradautomates/claude-video`) | Watching lecture videos | Installed; Gemini engine configured |
 | Gemini API key | Lets Gemini watch YouTube videos directly | Stored in `~/.config/watch/.env` (`setup.py --engine gemini` reported ready) |
-| `ffmpeg`, `yt-dlp` (Homebrew) | Local-engine fallback and non-YouTube URLs | Installed |
+| `ffmpeg`, `yt-dlp` (Homebrew) | Local video download (`--engine local`), screenshot extraction, non-YouTube URLs | Installed |
+| `gen_transcript.py` (`youtube_transcript_api`, in `.venv`) | Accurate timestamped English transcript: `python3 gen_transcript.py <video-id> [output-path]` | Working |
 | `gh` CLI | Cloning assignment repos from `Code-Platoon-Assignments` | Installed, logged in |
 | GitHub MCP | Inspecting repos (e.g. checking for tests) | Connected |
 
@@ -38,7 +39,7 @@ Notes:
 
 ## Status
 
-The skills and their dependencies are configured but **not yet tested end to end**. Next step: run `/review-lecture` on a lecture with a short video, and `/structure-assignments` on a lesson folder, and fix any gaps found.
+`/review-lecture` was run end to end on 2026-12-18 (`08-Agents-as-Tools/1-working-w-llms/1-what-are-llms.md`). Findings: the Gemini engine returned HTTP 503 (high demand) on both `gemini-3.6-flash` and `gemini-3.7-flash`, and the watch skill's own captions were auto-translated Arabic for an English video, so the skill now uses the local download plus `gen_transcript.py`. The rewritten file-output workflow was rerun successfully the same day (findings in `lecture-reviewer-findings/`), and the approved restructure items were then applied to that lecture. `/structure-assignments` is **not yet tested**: run it on a lesson folder and fix any gaps found.
 
 ## Conventions
 
