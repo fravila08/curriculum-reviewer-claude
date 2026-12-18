@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "watch@claude-video": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(**/.env)"
+    ]
+  }
+}
